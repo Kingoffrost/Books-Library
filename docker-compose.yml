@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: app
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 5s
+      retries: 5
+
+  auth-service:
+    build: ./auth-service
+    ports: ["8081:8081"]
+    environment:
+      - DB_HOST=db
+      - DB_PASS=1234
+    depends_on:
+      db:
+        condition: service_healthy
+
+  books-service:
+    build: ./books-service
+    ports: ["8082:8082"]
+    environment:
+      - DB_HOST=db
+      - DB_PASS=1234
+    depends_on:
+      db:
+        condition: service_healthy
+
+  loans-service:
+    build: ./loans-service
+    ports: ["8083:8083"]
+    environment:
+      - BOOKS_URL=http://books-service:8082
+
+  gateway:
+    build: ./gateway
+    ports: ["8080:8080"]
+    environment:
+      - AUTH_URL=http://auth-service:8081
+      - BOOKS_URL=http://books-service:8082
+      - LOANS_URL=http://loans-service:8083
+
+volumes:
+  db_data:
