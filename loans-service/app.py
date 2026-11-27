@@ -7,6 +7,7 @@ BOOKS_URL = os.getenv('BOOKS_URL')
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == '/loan':
+            print("LOANS SERVICE: Запрос на выдачу книги. Обращаюсь к Books Service...")
             req = urllib.request.Request(f'{BOOKS_URL}/books', method='GET')
             try:
                 with urllib.request.urlopen(req) as res:

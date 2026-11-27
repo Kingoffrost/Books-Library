@@ -45,6 +45,9 @@ services:
       - AUTH_URL=http://auth-service:8081
       - BOOKS_URL=http://books-service:8082
       - LOANS_URL=http://loans-service:8083
-
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
 volumes:
   db_data:
