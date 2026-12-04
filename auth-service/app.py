@@ -18,6 +18,18 @@ conn.close()
 print('Auth Service started')
 
 class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/users':
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute('SELECT id, name FROM users;')
+            users = [{'id': r[0], 'name': r[1]} for r in cur.fetchall()]
+            conn.close()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps(users).encode())
+
     def do_POST(self):
         if self.path == '/users':
             length = int(self.headers['Content-Length'])
@@ -33,4 +45,5 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(json.dumps({'id': user_id, 'name': data['name']}).encode())
 
-HTTPServer(('0.0.0.0', 8081), Handler).serve_forever()
+server = HTTPServer(('0.0.0.0', 8081), Handler)
+server.serve_forever()

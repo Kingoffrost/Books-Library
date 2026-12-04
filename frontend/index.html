@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Городская Библиотека | Онлайн-каталог</title>
+    <style>
+        :root {
+            --bg-color: #f7f5f0;
+            --text-main: #2c2a27;
+            --text-muted: #6e675f;
+            --primary: #6b4c3a;
+            --primary-hover: #52392b;
+            --accent: #a88c75;
+            --border: #e0dcd3;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Georgia', serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            cursor: pointer;
+            padding-bottom: 5px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+
+        .hero h1 { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; font-weight: normal; }
+        .hero p { font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin: 0 auto; }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .book-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(107, 76, 58, 0.1);
+        }
+
+        .book-title { font-size: 1.3rem; color: var(--primary); margin-bottom: 10px; font-weight: bold; }
+        .book-author { color: var(--text-muted); font-style: italic; font-size: 1rem; margin-bottom: 20px; }
+        
+        .btn-outline {
+            margin-top: auto;
+            display: block;
+            text-align: center;
+            padding: 10px;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 20px auto;
+            font-family: serif;
+        }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-muted); }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .list-group { margin-top: 30px; }
+        .list-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .list-item-info h3 { margin: 0 0 5px 0; color: var(--primary); }
+        .list-item-info p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+        #toast {
+            position: fixed; bottom: 30px; right: 30px;
+            padding: 15px 25px; border-radius: 8px;
+            background: var(--primary); color: white;
+            font-family: sans-serif; font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateY(100px); opacity: 0;
+            transition: 0.4s; z-index: 1000;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast.error { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="switchPage('home', this)">Библиотека</a>
+            <nav class="nav-links">
+                <a class="active" onclick="switchPage('home', this)">Каталог</a>
+                <a onclick="switchPage('profile', this)">Личный кабинет</a>
+                <a onclick="switchPage('loans', this)">Мои книги</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <section id="page-home" class="page active">
+            <div class="hero">
+                <h1>Добро пожаловать в библиотеку</h1>
+                <p>Откройте для себя мир знаний и литературы. Выберите книгу из нашего каталога, чтобы взять её почитать.</p>
+            </div>
+
+            <h2 style="color: var(--primary); margin-bottom: 20px; font-weight: normal;">Доступные книги</h2>
+            <div id="books-grid" class="books-grid">
+            </div>
+        </section>
+
+        <section id="page-profile" class="page">
+            <div class="profile-card">
+                <div class="profile-avatar">Б</div>
+                <h2 style="color: var(--primary); margin-bottom: 10px;">Вход в систему</h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px;">Введите ваше имя, чтобы получить читательский билет</p>
+                
+                <div class="form-group">
+                    <label>Ваше имя</label>
+                    <input type="text" id="profile-name" placeholder="Иван Иванов">
+                </div>
+                <button class="btn-primary" onclick="loginUser()">Получить билет</button>
+            </div>
+        </section>
+
+        <section id="page-loans" class="page">
+            <div class="hero" style="padding: 40px;">
+                <h1>Мои книги</h1>
+                <p>Здесь отображаются книги, которые вы взяли почитать.</p>
+            </div>
+
+            <div class="list-group">
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <h3>Оформление выдачи</h3>
+                        <p>Нажмите кнопку, чтобы взять случайную книгу из каталога.</p>
+                    </div>
+                    <button class="btn-primary" style="width: auto;" onclick="borrowBook()">Взять книгу</button>
+                </div>
+                
+                <div id="loans-list">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+        let currentUserName = "Читатель";
+
+        function switchPage(pageId, element) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            if(element) element.classList.add('active');
+
+            if(pageId === 'home') loadCatalog();
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = isError ? 'show error' : 'show';
+            setTimeout(() => { toast.className = ''; }, 3000);
+        }
+
+        async function loginUser() {
+            const name = document.getElementById('profile-name').value.trim();
+            if (!name) return showToast('Пожалуйста, введите ваше имя', true);
+
+            try {
+                const res = await fetch(`${API_URL}/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                if (!res.ok) throw new Error('Ошибка сервера');
+                
+                currentUserName = name;
+                document.getElementById('profile-name').value = '';
+                showToast(`Добро пожаловать, ${name}!`);
+                
+                setTimeout(() => switchPage('home', document.querySelector('.nav-links a')), 1500);
+                
+            } catch (e) { showToast('Не удалось зарегистрироваться', true); }
+        }
+
+        async function loadCatalog() {
+            try {
+                const res = await fetch(`${API_URL}/books`);
+                const books = await res.json();
+                const grid = document.getElementById('books-grid');
+                
+                if (books.length === 0) {
+                    grid.innerHTML = '<p style="color: var(--text-muted);">Каталог пока пуст.</p>';
+                    return;
+                }
+
+                grid.innerHTML = books.map(b => `
+                    <div class="book-card">
+                        <div class="book-title">${b.title}</div>
+                        <div class="book-author">${b.author}</div>
+                        <button class="btn-outline" onclick="showToast('Книга добавлена в список для чтения')">Читать</button>
+                    </div>
+                `).join('');
+            } catch (e) { 
+                document.getElementById('books-grid').innerHTML = '<p style="color: red;">Ошибка загрузки каталога. Проверьте работу сервера.</p>';
+            }
+        }
+
+        async function borrowBook() {
+            try {
+                const res = await fetch(`${API_URL}/loan`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const data = await res.json();
+                
+                if (!res.ok) throw new Error('Ошибка при выдаче');
+                
+                showToast(`Книга выдана! Всего доступно книг: ${data.available_books}`);
+                
+                const loansList = document.getElementById('loans-list');
+                const today = new Date().toLocaleDateString('ru-RU');
+                
+                const newItem = document.createElement('div');
+                newItem.className = 'list-item';
+                newItem.innerHTML = `
+                    <div class="list-item-info">
+                        <h3>Книга по запросу</h3>
+                        <p>Выдана: ${today} | Читатель: ${currentUserName}</p>
+                    </div>
+                    <span style="color: var(--accent); font-weight: bold;">На руках</span>
+                `;
+                loansList.appendChild(newItem);
+
+            } catch (e) { showToast('Не удалось взять книгу', true); }
+        }
+
+        window.onload = () => {
+            loadCatalog();
+        };
+    </script>
+</body>
+</html>

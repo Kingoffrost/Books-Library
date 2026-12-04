@@ -49,5 +49,11 @@ services:
     image: redis:alpine
     ports:
       - "6379:6379"
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - gateway
 volumes:
   db_data:
